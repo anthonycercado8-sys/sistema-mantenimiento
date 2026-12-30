@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-2022
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +29,7 @@ jobs:
         run: |
           $proj = Get-ChildItem codigo -Recurse -Filter *.csproj | Select-Object -First 1
           Write-Host "Proyecto: $($proj.FullName)"
-          dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o salida
+          dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o salida -p:EnableWindowsTargeting=true
 
       - name: Subir resultado
         uses: actions/upload-artifact@v4
