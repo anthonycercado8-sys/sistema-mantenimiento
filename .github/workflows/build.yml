@@ -1,0 +1,38 @@
+name: Compilar
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descomprimir codigo
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem *.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath codigo -Force
+          Get-ChildItem codigo -Recurse | Select-Object FullName
+
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+
+      - name: Compilar
+        shell: pwsh
+        run: |
+          $proj = Get-ChildItem codigo -Recurse -Filter *.csproj | Select-Object -First 1
+          Write-Host "Proyecto: $($proj.FullName)"
+          dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o salida
+
+      - name: Subir resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: SistemaMantenimiento
+          path: salida
